@@ -187,16 +187,26 @@ def excluir_comentarios_usuario(username):
         writer.writerows(comentarios_filtrados)
 
 def editar_comentario(comentario_id, novo_texto):
+
+    # carrega a lista de comentarios no csv
     comentarios = ler_comentarios()
 
+    # percorre a lista de comentarios um por um
     for comentario in comentarios:
+        # converte do id do csv, que esta em string, e compara com o id que o usuario quer editar
         if int(comentario['id']) == comentario_id:
+            # se encontrou, substitui o texto antigo pelo novo texto
             comentario['texto'] = novo_texto
+            #para o loop pois ja achou o comentario
             break
 
+    # abre o csv no modo escrita, apagando tudo que tinha
     with open('data/comentarios.csv', 'w', newline='', encoding='utf-8') as f:
+        # cria o escritor connfigurando as chaves do dicionario
         writer = csv.DictWriter(f, fieldnames=['id', 'ponto_id', 'autor', 'data', 'texto'])
+        # escreve a primeira linha com os nomes das colunas passados pelo fieldnames
         writer.writeheader()
+        # reescreve todos os comentarios de volta, incluindo o comentario modificado
         writer.writerows(comentarios)
 
 def excluir_comentario(comentario_id):
