@@ -99,24 +99,32 @@ def editar_comentario_rota(ponto_id, comentario_id):
 
 @app.route("/pontos-turisticos/<int:ponto_id>/comentarios/<int:comentario_id>/excluir", methods=["POST"])
 def excluir_comentario_rota(ponto_id, comentario_id):
+    # carrega todos os comentarios
     comentarios = ler_comentarios()
 
     comentario_alvo = None
+    # percorre a lista pra encontrar o comentario correspondente
     for c in comentarios:
         if int(c['id']) == comentario_id:
             comentario_alvo = c
             break
     
+    # se o id passado na url nao corresponder a nenhum comentario
     if comentario_alvo is None:
         flash('Comentário não encontrado.', 'erro')
         return redirect(url_for('ponto_detalhe', ponto_id=ponto_id))
     
+    # validacao: verifica sem quem esta logado é DIFERENTE de quem esta tentando editar
     if session.get('usuario') != comentario_alvo['autor']:
         flash('Você não tem permissão para excluir este comentário.', 'erro')
         return redirect(url_for('ponto_detalhe', ponto_id=ponto_id))
     
+    # passou da verificação: o usuario é o dono do comentario
+    # chama a funcao de exclusao passando o id do comentario alvo
     excluir_comentario(comentario_id)
+
     flash('Comentário excluído com sucesso.', 'sucesso')
+    # recarrega a pagina de detalhes do ponto
     return redirect(url_for('ponto_detalhe', ponto_id=ponto_id))
 
 @app.route('/meus-destinos', methods= ['GET', 'POST'])
