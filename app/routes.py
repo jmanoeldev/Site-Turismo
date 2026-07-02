@@ -60,30 +60,39 @@ def comentar(ponto_id):
 
 @app.route("/pontos-turisticos/<int:ponto_id>/comentario/<int:comentario_id>/editar", methods=["POST"])
 def editar_comentario_rota(ponto_id, comentario_id):
+    # busca o nome do usuario logado na sessao
     usuario_logado = session.get('usuario')
 
+    # se nao houver usuario logado, barra a ação
     if not usuario_logado:
         flash('Voce precisa estar logado para editar comenários.', 'erro')
         return redirect(url_for('auth.login'))
     
+    # carrega todos os comentarios do arquivo
     comentarios = ler_comentarios()
     comentario = None
 
+    # percorre a lista buscando o comentario com o id passado pela URL
     for c in comentarios:
         if int(c['id']) == comentario_id:
             comentario = c
             break
     
+    # validacao: se o comentarioo nao existir ou se o autor nao for o usuario logado
     if comentario is None or comentario['autor'] != usuario_logado:
         flash('Você não tem permissão para editar este comentário.', 'erro')
         return redirect(url_for('ponto_detalhe', ponto_id = ponto_id))
     
+    # se passou na validação, recebe o novo texto digitado no formulario
     novo_texto = request.form.get('texto')
 
+    # verifica se o novo texto nao esta em branco
     if novo_texto:
+        # chama a funcao de edicao, passando o id e o novo texto
         editar_comentario(comentario_id, novo_texto)
         flash('Comentario atualizado com sucesso!', 'success')
     else:
+        # avisa que nao pode estar em branco
         flash('O comentário não pode ficar vazio.', 'warning')
 
     return redirect(url_for('ponto_detalhe', ponto_id=ponto_id))
