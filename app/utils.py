@@ -2,7 +2,13 @@ import csv
 from datetime import datetime
 import os
 
+
+#monta o caminho do arquivo de forma segura
 CSV_PATH=os.path.join(os.path.dirname(__file__), '..', 'data', 'usuarios.csv')
+
+#================================
+#LEITURA DE CSV PARA AUTENTICACAO
+#================================
 
 def ler_usuarios():
     usuarios = []
@@ -47,10 +53,18 @@ def salvar_usuario(username, email, password_hash):
     arq.write(nova_linha)
     arq.close()
 def buscar_email(email):
+
+    #percorre todos os usuarios do csv
     for usuario in ler_usuarios():
+        # compara o email de cada usuario com o email procurado
         if usuario['email']==email:
+            # encontrado: retorna o dicionario completo desse usuario
             return usuario
+    #nao encontrou ninguem com esse email: retorna None    
     return None
+#================================
+
+
 
 # FUNÇÕES DE PERSISTÊNCIA E MANIPULAÇÃO DE DADOS (CSV)
 def ler_pontos():
@@ -192,27 +206,48 @@ def excluir_comentarios_usuario(username):
         writer.writerows(comentarios_filtrados)
 
 def editar_comentario(comentario_id, novo_texto):
+
+    # carrega a lista de comentarios no csv
     comentarios = ler_comentarios()
 
+    # percorre a lista de comentarios um por um
     for comentario in comentarios:
+        # converte do id do csv, que esta em string, e compara com o id que o usuario quer editar
         if int(comentario['id']) == comentario_id:
+            # se encontrou, substitui o texto antigo pelo novo texto
             comentario['texto'] = novo_texto
+            #para o loop pois ja achou o comentario
             break
 
+    # abre o csv no modo escrita, apagando tudo que tinha
     with open('data/comentarios.csv', 'w', newline='', encoding='utf-8') as f:
+        # cria o escritor connfigurando as chaves do dicionario
         writer = csv.DictWriter(f, fieldnames=['id', 'ponto_id', 'autor', 'data', 'texto'])
+        # escreve a primeira linha com os nomes das colunas passados pelo fieldnames
         writer.writeheader()
+        # reescreve todos os comentarios de volta, incluindo o comentario modificado
         writer.writerows(comentarios)
 
 def excluir_comentario(comentario_id):
+    # carrega a lista de comentarios
     comentarios = ler_comentarios()
 
     comentarios_filtrados = []
+
+    # percorre cada comentario do csv
     for comentario in comentarios:
+
+        # verifica se o id do comentario é DIFERENTE do id recebido
         if int(comentario['id']) != comentario_id:
+            # é diferente: adiciona ele a lista de filtrados
             comentarios_filtrados.append(comentario)
 
+    # abre o arquivo no modo de escrita, limpando o que ja havia antes
     with open('data/comentarios.csv', 'w', newline='', encoding='utf-8') as f:
+        # cria o escritor configurando o nome das colunas
         writer = csv.DictWriter(f, fieldnames=['id', 'ponto_id', 'autor', 'data', 'texto'])
+        # escreve o cabeçalho
         writer.writeheader()
+        # escreve a nova lista filtrada
+        # A LISTA NAO INCLUI O COMENTARIO RECEBIDO
         writer.writerows(comentarios_filtrados)

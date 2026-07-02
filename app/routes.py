@@ -60,54 +60,71 @@ def comentar(ponto_id):
 
 @app.route("/pontos-turisticos/<int:ponto_id>/comentario/<int:comentario_id>/editar", methods=["POST"])
 def editar_comentario_rota(ponto_id, comentario_id):
+    # busca o nome do usuario logado na sessao
     usuario_logado = session.get('usuario')
 
+    # se nao houver usuario logado, barra a ação
     if not usuario_logado:
         flash('Voce precisa estar logado para editar comenários.', 'erro')
         return redirect(url_for('auth.login'))
     
+    # carrega todos os comentarios do arquivo
     comentarios = ler_comentarios()
     comentario = None
 
+    # percorre a lista buscando o comentario com o id passado pela URL
     for c in comentarios:
         if int(c['id']) == comentario_id:
             comentario = c
             break
     
+    # validacao: se o comentarioo nao existir ou se o autor nao for o usuario logado
     if comentario is None or comentario['autor'] != usuario_logado:
         flash('Você não tem permissão para editar este comentário.', 'erro')
         return redirect(url_for('ponto_detalhe', ponto_id = ponto_id))
     
+    # se passou na validação, recebe o novo texto digitado no formulario
     novo_texto = request.form.get('texto')
 
+    # verifica se o novo texto nao esta em branco
     if novo_texto:
+        # chama a funcao de edicao, passando o id e o novo texto
         editar_comentario(comentario_id, novo_texto)
         flash('Comentario atualizado com sucesso!', 'success')
     else:
+        # avisa que nao pode estar em branco
         flash('O comentário não pode ficar vazio.', 'warning')
 
     return redirect(url_for('ponto_detalhe', ponto_id=ponto_id))
 
 @app.route("/pontos-turisticos/<int:ponto_id>/comentarios/<int:comentario_id>/excluir", methods=["POST"])
 def excluir_comentario_rota(ponto_id, comentario_id):
+    # carrega todos os comentarios
     comentarios = ler_comentarios()
 
     comentario_alvo = None
+    # percorre a lista pra encontrar o comentario correspondente
     for c in comentarios:
         if int(c['id']) == comentario_id:
             comentario_alvo = c
             break
     
+    # se o id passado na url nao corresponder a nenhum comentario
     if comentario_alvo is None:
         flash('Comentário não encontrado.', 'erro')
         return redirect(url_for('ponto_detalhe', ponto_id=ponto_id))
     
+    # validacao: verifica sem quem esta logado é DIFERENTE de quem esta tentando editar
     if session.get('usuario') != comentario_alvo['autor']:
         flash('Você não tem permissão para excluir este comentário.', 'erro')
         return redirect(url_for('ponto_detalhe', ponto_id=ponto_id))
     
+    # passou da verificação: o usuario é o dono do comentario
+    # chama a funcao de exclusao passando o id do comentario alvo
     excluir_comentario(comentario_id)
+
     flash('Comentário excluído com sucesso.', 'sucesso')
+    # recarrega a pagina de detalhes do ponto
     return redirect(url_for('ponto_detalhe', ponto_id=ponto_id))
 
 @app.route('/meus-destinos', methods= ['GET', 'POST'])
