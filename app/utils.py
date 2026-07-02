@@ -210,14 +210,25 @@ def editar_comentario(comentario_id, novo_texto):
         writer.writerows(comentarios)
 
 def excluir_comentario(comentario_id):
+    # carrega a lista de comentarios
     comentarios = ler_comentarios()
 
     comentarios_filtrados = []
+
+    # percorre cada comentario do csv
     for comentario in comentarios:
+
+        # verifica se o id do comentario é DIFERENTE do id recebido
         if int(comentario['id']) != comentario_id:
+            # é diferente: adiciona ele a lista de filtrados
             comentarios_filtrados.append(comentario)
 
+    # abre o arquivo no modo de escrita, limpando o que ja havia antes
     with open('data/comentarios.csv', 'w', newline='', encoding='utf-8') as f:
+        # cria o escritor configurando o nome das colunas
         writer = csv.DictWriter(f, fieldnames=['id', 'ponto_id', 'autor', 'data', 'texto'])
+        # escreve o cabeçalho
         writer.writeheader()
+        # escreve a nova lista filtrada
+        # A LISTA NAO INCLUI O COMENTARIO RECEBIDO
         writer.writerows(comentarios_filtrados)
