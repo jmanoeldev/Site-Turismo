@@ -2,26 +2,50 @@ import csv
 from datetime import datetime
 import os
 
+
+#monta o caminho do arquivo de forma segura
 CSV_PATH=os.path.join(os.path.dirname(__file__), '..', 'data', 'usuarios.csv')
+
+#================================
+#LEITURA DE CSV PARA AUTENTICACAO
+#================================
 
 def ler_usuarios():
     usuarios=[]
+
+    # abre o csv em modo leitura |  o newline= '' evita que o python quebre linhas dentro dos campos, deixando o DictReader decidir como quebra
     with open(CSV_PATH, newline='', encoding='utf-8') as f:
+
+        # lê linha por linha, onde cada uma é um dicionario. as chaves sao os nomes das colunas (username, email, password_hash)
         leitor = csv.DictReader(f)
+
+        # percorre cada linha (cada uma é um dicionario) e adiciona na lista
         for linha in leitor:
             usuarios.append(linha)
     return usuarios
 
 def salvar_usuario(username, email, password_hash):
+    # abre o arquivo no modo append, adiciona no final sem apagar o que existe
     with open(CSV_PATH, 'a', newline='', encoding='utf-8') as f:
+        
+        # cria o escritor e define as chaves e a ordem de escrita
         escritor= csv.DictWriter(f, fieldnames=['username', 'email', 'password_hash'])
+        # escreve a nova linha com os dados do usuario
         escritor.writerow({'username':username,'email':email,'password_hash':password_hash})
 
 def buscar_email(email):
+
+    #percorre todos os usuarios do csv
     for usuario in ler_usuarios():
+        # compara o email de cada usuario com o email procurado
         if usuario['email']==email:
+            # encontrado: retorna o dicionario completo desse usuario
             return usuario
+    #nao encontrou ninguem com esse email: retorna None    
     return None
+#================================
+
+
 
 # FUNÇÕES DE PERSISTÊNCIA E MANIPULAÇÃO DE DADOS (CSV)
 def ler_pontos():
